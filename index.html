@@ -801,7 +801,7 @@ function closeSheet(){
   $('#sheet').classList.remove('open');
   document.body.style.overflow = '';
 }
-$('#sheet').addEventListener('click', e=>{ if(e.target.dataset.close) closeSheet(); });
+$('#sheet').addEventListener('click', e=>{ if(e.target.closest('[data-close]')) closeSheet(); });
 $('#shBody').addEventListener('click', e=> onSheetClick(e));
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSheet(); });
 
