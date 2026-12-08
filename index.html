@@ -1323,7 +1323,6 @@ function showTestPreview(){
   el.addEventListener('change', syncTestSms);
 });
 $('#dCopy').addEventListener('click', ()=>{ showTestPreview(); copyText(testText()); });
-
 /* 카톡 1:1 — 누르면 내용을 먼저 복사하고 오픈채팅을 연다 */
 function copySilent(t){
   if(!t) return false;
@@ -1346,13 +1345,18 @@ function copySilent(t){
 $('#smsKakao').addEventListener('click', ()=>{
   const t = requestText();
   if(!t){ toast('카톡으로 바로 상담하실 수 있습니다'); return; }
-  copySilent(t);
-  toast('견적 내용이 복사됐어요 · 카톡에서 붙여넣기 해 주세요');
+  const ok = copySilent(t);
+  toast(ok ? '견적 내용이 복사됐어요 · 카톡에서 붙여넣기 해 주세요'
+           : '복사가 막혀 있어요 · 아래 문자 내용을 길게 눌러 복사해 주세요');
+  if(!ok){ const b = $('#selBox'); if(b && b.scrollIntoView) b.scrollIntoView({behavior:'smooth', block:'center'}); }
 });
 $('#dKakao').addEventListener('click', ()=>{
   const t = testText();
-  copySilent(t);
-  toast('시승 예약 내용이 복사됐어요 · 카톡에서 붙여넣기 해 주세요');
+  showTestPreview();
+  const ok = copySilent(t);
+  toast(ok ? '시승 예약 내용이 복사됐어요 · 카톡에서 붙여넣기 해 주세요'
+           : '복사가 막혀 있어요 · 아래 문자 내용을 길게 눌러 복사해 주세요');
+  if(!ok){ const b = $('#testPrev'); if(b && b.scrollIntoView) b.scrollIntoView({behavior:'smooth', block:'center'}); }
 });
 $('#noteCopyAll').addEventListener('click', ()=> copyText(requestText()));
 $('#smsCopy').addEventListener('click', ()=> copyText(requestText()));
