@@ -501,9 +501,9 @@
         <p class="mini-note">등록 지역은 견적서 요청에 함께 전달됩니다. 공채 할인·부대비용은 지역과 출고일 시세로 확정됩니다.</p>
       </div>
       <div class="field">
-        <label for="qDisc">할인 금액 (만 원)</label>
-        <input type="number" id="qDisc" value="0" min="0" step="10" inputmode="numeric">
-        <p class="mini-note">프로모션·재고 할인을 입력하세요. 예: 150 → 150만원</p>
+        <label for="qDisc">할인 금액 (원)</label>
+        <input type="number" id="qDisc" value="0" min="0" step="1000" inputmode="numeric">
+        <p class="mini-note">프로모션·재고 할인을 원 단위로 입력하세요. 예: 1500000</p>
       </div>
       </div>
       <div class="qside">
@@ -1031,10 +1031,16 @@ function fillQuoteTrims(){
 }
 function currentItem(){ return (BY_MODEL[qs.model]||[]).find(i=>i.full===qs.trim); }
 
+function discWon(){
+  const el = $('#qDisc'); if(!el) return 0;
+  const n = parseInt(String(el.value).replace(/[^0-9]/g,''), 10);
+  return isNaN(n) ? 0 : n;
+}
+
 function calc(){
   const it = currentItem(); if(!it) return;
   const list = it.p;
-  const disc = Math.max(0, (+$('#qDisc').value||0)) * 10000;
+  const disc = Math.min(list, discWon());
   const car = Math.max(0, list - disc);
   const acq = Math.round(car*0.07);
   const total = car + acq;
@@ -1065,7 +1071,7 @@ function setQuote(modelId, trimName, combo){
 $('#qSave').addEventListener('click', ()=>{
   const it = currentItem(); if(!it) return;
   const list = it.p;
-  const disc = Math.max(0,(+$('#qDisc').value||0))*10000;
+  const disc = Math.min(list, discWon());
   const car = Math.max(0, list-disc);
   const acq = Math.round(car*0.07);
   const total = car+acq;
