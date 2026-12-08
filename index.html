@@ -92,6 +92,16 @@
   .hero-meta{margin-top:12px;font-size:10.5px;color:#A29A8C;letter-spacing:.13em;font-weight:600}
   .hero-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
   .hero-cta .btn{flex:1 1 auto;min-width:120px}
+  .hero-scope{margin-top:17px}
+  .hero-scope-k{display:flex;align-items:center;gap:8px;font-size:9.4px;font-weight:700;letter-spacing:.17em;color:#8B857C}
+  .hero-scope-k:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1)}
+  .hero-scope-list{display:grid;grid-template-columns:1fr;gap:6px;margin-top:9px}
+  .hero-scope-list a{display:flex;align-items:flex-start;gap:9px;padding:8px 11px 9px;border-radius:11px;
+        background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022));
+        border:1px solid rgba(255,255,255,.09);transition:background .12s ease,border-color .12s ease}
+  .hero-scope-list a:active{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.22)}
+  .hero-scope-list .n{flex:none;font-size:9px;font-weight:800;letter-spacing:.04em;color:#C9A867;line-height:1.75;font-variant-numeric:tabular-nums}
+  .hero-scope-list .t{font-size:11.5px;line-height:1.5;color:#DCD7CE;letter-spacing:-.005em}
   .hero-facts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12)}
   .hero-facts div{display:flex;gap:9px;font-size:12.5px;color:#C6C1B8}
   .hero-facts svg{width:15px;height:15px;flex:none;margin-top:2px;opacity:.72}
@@ -366,6 +376,7 @@
 
   @media (min-width:560px){
     .hero h1{font-size:38px}
+    .hero-scope-list{grid-template-columns:1fr 1fr;gap:7px}
     .quick-grid{grid-template-columns:repeat(6,1fr)}
     .models{grid-template-columns:repeat(2,1fr);gap:14px}
     .hero-facts{grid-template-columns:1fr 1fr}
@@ -433,6 +444,15 @@
           <a class="btn primary" href="#lineup">실시간 재고 보기</a>
           <a class="btn line" href="#quote">견적 계산</a>
           <a class="btn kakao" href="https://open.kakao.com/o/swJx6f1c">오픈카톡 상담</a>
+        </div>
+        <div class="hero-scope">
+          <p class="hero-scope-k">4가지 상담 안내</p>
+          <div class="hero-scope-list">
+            <a href="#test"><span class="n">01</span><span class="t">신차 구매 상담 · 전시장 방문 및 시승 예약</span></a>
+            <a href="#quote"><span class="n">02</span><span class="t">현금 · 할부 · 리스 · 장기렌트 맞춤 견적</span></a>
+            <a href="#trade"><span class="n">03</span><span class="t">중고차 매각 · 사고 수리 및 보험 대차</span></a>
+            <a href="#service"><span class="n">04</span><span class="t">출고 이후 차량 유지 및 관리 상담</span></a>
+          </div>
         </div>
         <dl class="hero-facts">
           <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>서울 서초구 반포대로 81<br><b>아우디 서초전시장</b></span></div>
