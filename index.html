@@ -481,6 +481,16 @@
         <select id="qTrim"></select>
       </div>
       <div class="field">
+        <label for="qRegion">등록 지역</label>
+        <select id="qRegion">
+          <option>서울</option><option>부산</option><option>대구</option><option>인천</option><option>광주</option>
+          <option>대전</option><option>울산</option><option>세종</option><option>경기</option><option>강원</option>
+          <option>충북</option><option>충남</option><option>전북</option><option>전남</option><option>경북</option>
+          <option>경남</option><option>제주</option>
+        </select>
+        <p class="mini-note">등록 지역은 견적서 요청에 함께 전달됩니다. 공채 할인·부대비용은 지역과 출고일 시세로 확정됩니다.</p>
+      </div>
+      <div class="field">
         <label for="qDisc">할인 금액 (만 원)</label>
         <input type="number" id="qDisc" value="0" min="0" step="10" inputmode="numeric">
         <p class="mini-note">프로모션·재고 할인을 입력하세요. 예: 150 → 150만원</p>
@@ -958,7 +968,11 @@ function addStockNote(){
 }
 
 /* ---------------- quote (현금 일시불 전용 · 개소세 5.0% 단일 기준) ---------------- */
-const qs = {model:'A6', trim:null, disc:0};
+const qs = {model:'A6', trim:null, disc:0, region:'서울'};
+function quoteRegion(){
+  const el = $('#qRegion');
+  return (el && el.value) ? el.value : qs.region;
+}
 
 /* 트림별 대표 1건 — 트림명이 같으면 같은 차이고 금액은 이미 5.0% 기준으로 통일돼 있다 */
 function trimOptions(modelId){
@@ -997,12 +1011,13 @@ function calc(){
   $('#rCar').textContent = won(car)+'원';
   $('#rTax').textContent = won(acq)+'원';
   $('#rTotalBig').innerHTML = won(total)+'<small>원</small>';
-  $('#rNote').textContent = '정식 등록 비용인 취등록세 7%를 차량가에 반영한 금액입니다. 번호판·인지대 등 등록 부대비용과 보험료는 별도입니다.';
+  $('#rNote').textContent = '취등록세(7%) 기준이며, 공채 할인·부대비용은 선택하신 등록 지역 및 출고일 시세에 따라 최종 견적서에 반영됩니다.';
 }
 
 $('#qModel').addEventListener('change', e=>{ qs.model = e.target.value; qs.trim=null; fillQuoteTrims(); });
 $('#qTrim').addEventListener('change', e=>{ qs.trim = e.target.value; calc(); });
 $('#qDisc').addEventListener('input', ()=>calc());
+$('#qRegion').addEventListener('change', e=>{ qs.region = e.target.value; calc(); });
 
 function setQuote(modelId, trimName, combo){
   qs.model = modelId; qs.trim = null;
@@ -1026,6 +1041,7 @@ $('#qSave').addEventListener('click', ()=>{
     kind:'현금 견적', title: model+' '+shortTrim,
     rows:[
       ['개소세', '5.0% 기준'],
+      ['등록 지역', quoteRegion()],
       ['소비자가', won(list)+'원'],
       ['할인', disc? '−'+won(disc)+'원' : '없음'],
       ['차량가', won(car)+'원'],
