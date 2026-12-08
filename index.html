@@ -186,6 +186,7 @@
   .result .total strong{display:block;font-size:27px;font-weight:800;letter-spacing:-.04em;margin-top:2px;font-variant-numeric:tabular-nums}
   .result .total strong small{font-size:14px;font-weight:600;margin-left:2px;color:#CFCAC2}
   .result .tagline{margin-top:10px;font-size:10.5px;color:#8E8981;line-height:1.5}
+  .result .tagline b{color:#EDE8E0;font-weight:700}
 
   .fin-note{display:grid;gap:3px;margin-top:12px;padding:11px 13px;border-radius:13px;background:var(--soft);border:1px solid var(--line);border-left:3px solid var(--red)}
   .fin-note b{font-size:11.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
@@ -479,7 +480,7 @@
       <h2>현금 견적 계산기</h2>
       <span class="num">개소세 5.0% 기준</span>
     </div>
-    <p class="sec-lead">차종과 트림을 고르고 할인을 넣으면, 취등록세까지 더한 현금 총 구입가를 바로 계산합니다.</p>
+    <p class="sec-lead">차종과 트림을 고르고 할인을 넣으면, 취등록세와 부대비용까지 더한 현금 총 구입가를 바로 계산합니다.</p>
     <div class="panel qpanel">
       <div class="qform">
       <div class="field">
@@ -498,7 +499,7 @@
           <option>충북</option><option>충남</option><option>전북</option><option>전남</option><option>경북</option>
           <option>경남</option><option>제주</option>
         </select>
-        <p class="mini-note">등록 지역은 견적서 요청에 함께 전달됩니다. 공채 할인·부대비용은 지역과 출고일 시세로 확정됩니다.</p>
+        <p class="mini-note"><b>※ 공채 별도</b> (부대비용 10만 원 포함 · 공채는 등록 지역 및 출고일 시세에 따라 별도 정산)</p>
       </div>
       <div class="field">
         <label for="qDisc">할인 금액 (원)</label>
@@ -511,7 +512,8 @@
         <div class="rline"><span>공식 소비자가 (개소세 5.0%)</span><b id="rList">—</b></div>
         <div class="rline"><span>할인 적용</span><b id="rDisc">—</b></div>
         <div class="rline"><span>할인 적용 차량가</span><b id="rCar">—</b></div>
-        <div class="rline last"><span>취등록세 (7% 기준 예상)</span><b id="rTax">—</b></div>
+        <div class="rline"><span>취등록세 (7% 기준 예상)</span><b id="rTax">—</b></div>
+        <div class="rline last"><span>부대비용</span><b id="rFee">—</b></div>
         <div class="total"><span>예상 총 구입가 · 현금 일시불</span><strong id="rTotalBig">—</strong></div>
         <p class="tagline" id="rNote"></p>
       </div>
@@ -520,7 +522,7 @@
         <b>금융 조건 안내</b>
         <span>할부 · 리스 · 장기렌트 맞춤 금융 조건은 1금융권 출신 정안수 과장이 상담 시 개별 안내해 드립니다.</span>
       </div>
-      <p class="mini-note">표시 금액은 소비자가·개별소비세·취등록세 기준 예상치입니다. 실제 견적은 재고 배정·프로모션·등록 조건에 따라 달라지며, 정확한 조건은 상담에서 확정해 드립니다.</p>
+      <p class="mini-note">표시 금액은 소비자가·개별소비세·취등록세·부대비용(10만 원) 기준 예상치이며 <b>공채는 별도</b>입니다. 실제 견적은 재고 배정·프로모션·등록 조건에 따라 달라지며, 정확한 조건은 상담에서 확정해 드립니다.</p>
       </div>
     </div>
   </div>
@@ -1003,6 +1005,7 @@ function addStockNote(){
 
 /* ---------------- quote (현금 일시불 전용 · 개소세 5.0% 단일 기준) ---------------- */
 const qs = {model:'A6', trim:null, disc:0, region:'서울'};
+const FEE = 100000;   // 부대비용 고정 (취급·탁송 등)
 function quoteRegion(){
   const el = $('#qRegion');
   return (el && el.value) ? el.value : qs.region;
@@ -1043,15 +1046,16 @@ function calc(){
   const disc = Math.min(list, discWon());
   const car = Math.max(0, list - disc);
   const acq = Math.round(car*0.07);
-  const total = car + acq;
+  const total = car + acq + FEE;
 
   $('#rList').textContent = won(list)+'원';
   $('#rDisc').className = disc? 'minus' : 'dim';
   $('#rDisc').textContent = disc? '−'+won(disc)+'원' : '없음';
   $('#rCar').textContent = won(car)+'원';
   $('#rTax').textContent = won(acq)+'원';
+  $('#rFee').textContent = won(FEE)+'원';
   $('#rTotalBig').innerHTML = won(total)+'<small>원</small>';
-  $('#rNote').textContent = '취등록세(7%) 기준이며, 공채 할인·부대비용은 선택하신 등록 지역 및 출고일 시세에 따라 최종 견적서에 반영됩니다.';
+  $('#rNote').innerHTML = '※ 취등록세(7%) 및 부대비용(10만 원) 포함 기준이며, <b>공채 별도</b> · 공채 할인 비용은 선택하신 등록 지역 및 출고일 시세에 따라 정산됩니다.';
 }
 
 $('#qModel').addEventListener('change', e=>{ qs.model = e.target.value; qs.trim=null; fillQuoteTrims(); });
@@ -1074,7 +1078,7 @@ $('#qSave').addEventListener('click', ()=>{
   const disc = Math.min(list, discWon());
   const car = Math.max(0, list-disc);
   const acq = Math.round(car*0.07);
-  const total = car+acq;
+  const total = car+acq+FEE;
   const model = qs.model, trim = trimClean(it.full);
   const shortTrim = trim.indexOf(model)===0 ? trim.slice(model.length).trim() : trim;
   addNote({
@@ -1086,7 +1090,8 @@ $('#qSave').addEventListener('click', ()=>{
       ['할인', disc? '−'+won(disc)+'원' : '없음'],
       ['차량가', won(car)+'원'],
       ['취등록세', won(acq)+'원 (7% 예상)'],
-      ['총액', won(total)+'원 (현금 일시불)']
+      ['부대비용', won(FEE)+'원'],
+      ['총액', won(total)+'원 (현금 일시불 · 공채 별도)']
     ]
   });
   toast('현금 견적을 견적서에 담았습니다');
