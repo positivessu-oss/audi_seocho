@@ -1161,9 +1161,18 @@ async function copyText(t){
   }catch(e){}
   try{
     const ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
-    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-    toast('복사했습니다'); return true;
-  }catch(e){ toast('복사가 막혀 있습니다. 아래 문자 내용을 길게 눌러 선택해 주세요'); return false; }
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); document.body.removeChild(ta);
+    if(ok){ toast('복사했습니다'); return true; }
+  }catch(e){}
+  toast('복사가 막혀 있습니다 · 아래 문자를 길게 눌러 복사해 주세요');
+  const b = $('#selBox'); if(b && b.scrollIntoView) b.scrollIntoView({behavior:'smooth', block:'center'});
+  return false;
+}
+/* 문자 앱을 열 수 있는 화면인지 (앱 내 화면은 sms: 링크를 열지 않음) */
+function isAppScreen(){
+  const p = (location && location.protocol) || '';
+  return p !== 'http:' && p !== 'https:' && p !== 'file:';
 }
 $('#noteCopyAll').addEventListener('click', ()=> copyText(requestText()));
 $('#smsCopy').addEventListener('click', ()=> copyText(requestText()));
@@ -1171,6 +1180,12 @@ $('#smsBtn').addEventListener('click', e=>{
   if(!loadNotes().length){
     e.preventDefault();
     toast('담은 견적서가 없습니다 · 먼저 차종이나 견적을 담아 주세요');
+    return;
+  }
+  if(isAppScreen()){
+    e.preventDefault();
+    toast('앱 화면에서는 문자 앱이 열리지 않습니다 · 아래 문자를 길게 눌러 복사해 주세요');
+    const b = $('#selBox'); if(b && b.scrollIntoView) b.scrollIntoView({behavior:'smooth', block:'center'});
   }
 });
 $('#noteClear').addEventListener('click', ()=>{
