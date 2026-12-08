@@ -424,7 +424,7 @@
       <label class="switch"><input type="checkbox" id="onlyAvail"><i></i>즉시출고</label>
     </div>
     <div class="models" id="modelGrid"></div>
-    <p class="fine">표시 재고는 전 지점(PDI · 송파대로지점 · 서대구지점) 배정가능 합산이며, 조회 시점에 따라 달라집니다. 서초지점 보유 표기 물량은 없고 PDI·타 지점 물량으로 출고됩니다.</p>
+    <p class="fine">전시장 공동 배정 가능 재고 기준이며, 실시간 배정 여부는 상담 시 확정됩니다. 표시 재고는 조회 시점에 따라 달라질 수 있습니다.</p>
   </div>
 </section>
 
@@ -729,13 +729,6 @@ function agg(mid){
   const prices = list.map(i=>i.p);
   return {list, trims:trims.size, assignable:a, units:u, min:Math.min(...prices), max:Math.max(...prices)};
 }
-function locText(loc){
-  return Object.keys(loc||{}).map(k=> k==='PDI' ? 'PDI '+loc[k] : k+' '+loc[k]).join(' · ');
-}
-function rmText(rm){
-  const k = Object.keys(rm||{}); if(!k.length) return '';
-  return k.map(x=> x + ' ' + rm[x] + '대').join(' · ');
-}
 
 /* ---------------- toast ---------------- */
 let toastT;
@@ -843,12 +836,10 @@ function paintSheet(){
   }
   rows.forEach(i=>{
     const sel = shCombo && i.idx===shCombo.idx;
-    const rmt = rmText(i.rm);
     html += '<button class="combo'+(sel?' on':'')+(i.a===0?' dim':'')+'" type="button" data-idx="'+i.idx+'">'
       + '<span class="sw"><i style="background:'+(SWATCH[i.ext]||'#ddd')+'"></i></span>'
       + '<span class="ct"><b>'+esc(extName(i.ext))+' <em>'+esc(i.ext)+'</em></b>'
-      + '<p>내장 · '+esc(intName(i.int))+' <span style="color:var(--faint);font-size:10px">'+esc(i.int)+'</span></p>'
-      + '<span class="loc">'+esc(locText(i.loc))+(rmt? '<span class="warn" style="margin-left:4px">'+esc(rmt)+'</span>':'')+'</span></span>'
+      + '<p>내장 · '+esc(intName(i.int))+' <span style="color:var(--faint);font-size:10px">'+esc(i.int)+'</span></p></span>'
       + '<span class="rt"><span class="q'+(i.a===0?' zero':'')+'">'+i.a+'대</span><small>배정가능</small>'
       + '<span class="p">'+man(i.p)+'</span></span></button>';
   });
@@ -882,13 +873,11 @@ function addStockNote(){
     rows:[
       ['외장', extName(i.ext)+' ('+i.ext+')'],
       ['내장', intName(i.int)+' ('+i.int+')'],
-      ['배정가능', i.a+'대'+(i.as? ' (배정완료 '+i.as+')':'')],
-      ['소비자가', won(i.p)+'원 · 개소세 '+i.rate.toFixed(1)+'%'],
-      ['보관', locText(i.loc)],
-      ['특이', rmText(i.rm) || '없음']
+      ['배정가능', i.a+'대'],
+      ['소비자가', won(i.p)+'원 · 개소세 '+i.rate.toFixed(1)+'%']
     ],
     text: '[재고 문의] '+shModel.name+' '+shTrim+' / '+extName(i.ext)+' / '+intName(i.int)
-      +' / 배정가능 '+i.a+'대 / '+won(i.p)+'원 ('+locText(i.loc)+')'+(rmText(i.rm)?' / '+rmText(i.rm):'')
+      +' / 배정가능 '+i.a+'대 / '+won(i.p)+'원'
   });
   toast('상담노트에 담았습니다');
 }
