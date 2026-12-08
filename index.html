@@ -467,7 +467,7 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>현금 견적 계산기</h2>
-      <span class="num">개소세 3.5% / 5.0%</span>
+      <span class="num">개소세 5.0% 기준</span>
     </div>
     <p class="sec-lead">차종과 트림을 고르고 할인을 넣으면, 취등록세까지 더한 현금 총 구입가를 바로 계산합니다.</p>
     <div class="panel qpanel">
@@ -481,14 +481,6 @@
         <select id="qTrim"></select>
       </div>
       <div class="field">
-        <label>개별소비세율</label>
-        <div class="seg" id="segTax">
-          <button type="button" data-tax="3.5" class="on">3.5%<span class="sub">감면 적용</span></button>
-          <button type="button" data-tax="5.0">5.0%<span class="sub">정상 세율</span></button>
-        </div>
-        <p class="mini-note" id="taxDiff"></p>
-      </div>
-      <div class="field">
         <label for="qDisc">할인 금액 (만 원)</label>
         <input type="number" id="qDisc" value="0" min="0" step="10" inputmode="numeric">
         <p class="mini-note">프로모션·재고 할인을 입력하세요. 예: 150 → 150만원</p>
@@ -496,7 +488,7 @@
       </div>
       <div class="qside">
       <div class="result">
-        <div class="rline"><span>공식 소비자가 (개소세 <b id="rTaxRate" style="font-size:12px;color:#fff">3.5%</b>)</span><b id="rList">—</b></div>
+        <div class="rline"><span>공식 소비자가 (개소세 5.0%)</span><b id="rList">—</b></div>
         <div class="rline"><span>할인 적용</span><b id="rDisc">—</b></div>
         <div class="rline"><span>할인 적용 차량가</span><b id="rCar">—</b></div>
         <div class="rline last"><span>취등록세 (7% 기준 예상)</span><b id="rTax">—</b></div>
@@ -927,16 +919,29 @@ function addStockNote(){
   toast('견적서에 담았습니다');
 }
 
-/* ---------------- quote (현금 일시불 전용) ---------------- */
-const qs = {model:'A6', trim:null, rate:3.5, disc:0};
+/* ---------------- quote (현금 일시불 전용 · 개소세 5.0% 단일 기준) ---------------- */
+const TAX_RATE = 5.0;
+const qs = {model:'A6', trim:null, disc:0};
 
 function priceAt(price, from, to){
   const factory = price/1.1/(1+from*0.013);
   return Math.round(factory*(1+to*0.013)*1.1);
 }
+/* 트림의 소비자가를 항상 개소세 5.0% 정상 세율 가격으로 계산 (감면가만 있던 트림은 1만원 단위로 정리) */
+function price5(it){
+  if(it.rate === TAX_RATE) return it.p;
+  return Math.round(priceAt(it.p, it.rate, TAX_RATE)/10000)*10000;
+}
 function trimOptions(modelId){
-  const list = (BY_MODEL[modelId]||[]).filter((i,idx,arr)=> arr.findIndex(x=>x.full===i.full)===idx);
-  return list;
+  const list = (BY_MODEL[modelId]||[]);
+  const out = [];
+  list.forEach(i=>{
+    const name = trimClean(i.full);
+    const at = out.findIndex(o=>trimClean(o.full)===name);
+    if(at < 0) out.push(i);
+    else if(i.rate > out[at].rate) out[at] = i; /* 같은 트림의 3.5%/5.0% 중 5.0% 정상 사양을 대표로 */
+  });
+  return out;
 }
 function fillQuoteModels(){
   const sel = $('#qModel');
@@ -947,33 +952,21 @@ function fillQuoteModels(){
 function fillQuoteTrims(){
   const sel = $('#qTrim');
   const list = trimOptions(qs.model);
-  sel.innerHTML = list.map(i=>'<option value="'+esc(i.full)+'">'+esc(trimClean(i.full))+' · '+man(i.p)+'</option>').join('');
+  sel.innerHTML = list.map(i=>'<option value="'+esc(i.full)+'">'+esc(trimClean(i.full))+' · '+man(price5(i))+'</option>').join('');
   const pick = qs.trim && list.find(i=>i.full===qs.trim) ? qs.trim : list[0].full;
   sel.value = pick; qs.trim = pick;
-  qs.rate = rateOf(pick);
-  paintSeg('#segTax','data-tax',qs.rate.toFixed(1));
   calc();
-}
-function paintSeg(sel, attr, val){
-  $$(sel+' button').forEach(b=> b.classList.toggle('on', b.getAttribute(attr)===val));
 }
 function currentItem(){ return (BY_MODEL[qs.model]||[]).find(i=>i.full===qs.trim); }
 
 function calc(){
   const it = currentItem(); if(!it) return;
-  const list = priceAt(it.p, it.rate, qs.rate);
-  const alt = priceAt(it.p, it.rate, qs.rate===3.5 ? 5.0 : 3.5);
+  const list = price5(it);
   const disc = Math.max(0, (+$('#qDisc').value||0)) * 10000;
   const car = Math.max(0, list - disc);
   const acq = Math.round(car*0.07);
   const total = car + acq;
-  const diff = Math.abs(list - alt);
 
-  $('#taxDiff').innerHTML = qs.rate===3.5
-    ? '정상 5.0% 대비 <b>약 '+man(diff)+'원</b> 낮은 감면가 적용'
-    : '3.5% 감면 대비 <b>약 '+man(diff)+'원</b> 높은 정상가 적용';
-
-  $('#rTaxRate').textContent = qs.rate.toFixed(1)+'%';
   $('#rList').textContent = won(list)+'원';
   $('#rDisc').className = disc? 'minus' : 'dim';
   $('#rDisc').textContent = disc? '−'+won(disc)+'원' : '없음';
@@ -984,23 +977,21 @@ function calc(){
 }
 
 $('#qModel').addEventListener('change', e=>{ qs.model = e.target.value; qs.trim=null; fillQuoteTrims(); });
-$('#qTrim').addEventListener('change', e=>{ qs.trim = e.target.value; qs.rate = rateOf(qs.trim); paintSeg('#segTax','data-tax',qs.rate.toFixed(1)); calc(); });
-$('#segTax').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; qs.rate = parseFloat(b.dataset.tax); paintSeg('#segTax','data-tax',qs.rate.toFixed(1)); calc(); });
+$('#qTrim').addEventListener('change', e=>{ qs.trim = e.target.value; calc(); });
 $('#qDisc').addEventListener('input', ()=>calc());
 
 function setQuote(modelId, trimName, combo){
   qs.model = modelId; qs.trim = null;
   $('#qModel').value = modelId; fillQuoteTrims();
   const list = trimOptions(modelId);
-  const match = list.find(i=>trimClean(i.full)===trimName && (combo? i.rate===combo.rate : true)) || list.find(i=>trimClean(i.full)===trimName) || list[0];
+  const match = list.find(i=>trimClean(i.full)===trimName) || list[0];
   qs.trim = match.full; $('#qTrim').value = match.full;
-  qs.rate = combo ? combo.rate : rateOf(match.full);
-  paintSeg('#segTax','data-tax',qs.rate.toFixed(1)); calc();
+  calc();
 }
 
 $('#qSave').addEventListener('click', ()=>{
   const it = currentItem(); if(!it) return;
-  const list = priceAt(it.p, it.rate, qs.rate);
+  const list = price5(it);
   const disc = Math.max(0,(+$('#qDisc').value||0))*10000;
   const car = Math.max(0, list-disc);
   const acq = Math.round(car*0.07);
@@ -1010,7 +1001,7 @@ $('#qSave').addEventListener('click', ()=>{
   addNote({
     kind:'현금 견적', title: model+' '+shortTrim,
     rows:[
-      ['개소세', qs.rate.toFixed(1)+'% ('+(qs.rate===3.5?'감면':'정상')+')'],
+      ['개소세', '5.0% 기준'],
       ['소비자가', won(list)+'원'],
       ['할인', disc? '−'+won(disc)+'원' : '없음'],
       ['차량가', won(car)+'원'],
@@ -1207,7 +1198,7 @@ async function loadInventory(){
   }catch(e){ return; }
   if(!data || !Array.isArray(data.items) || !data.items.length) return;
 
-  const prevQuote = {model:qs.model, trim:qs.trim, rate:qs.rate, disc:$('#qDisc').value};
+  const prevQuote = {model:qs.model, trim:qs.trim, disc:$('#qDisc').value};
   const prevTest = {model:$('#dModel').value, date:$('#dDate').value, time:$('#dTime').value};
   const prevSheet = shModel ? {id:shModel.id, trim:shTrim, open:$('#sheet').classList.contains('open')} : null;
 
@@ -1221,7 +1212,6 @@ async function loadInventory(){
   const opts = trimOptions(qs.model);
   if(prevQuote.trim && opts.some(i=>i.full===prevQuote.trim)){
     qs.trim = prevQuote.trim; $('#qTrim').value = prevQuote.trim;
-    qs.rate = prevQuote.rate; paintSeg('#segTax','data-tax',qs.rate.toFixed(1));
   }
   $('#qDisc').value = prevQuote.disc; calc();
 
