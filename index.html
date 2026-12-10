@@ -960,7 +960,7 @@ function renderModels(){
     return '<button class="mcard'+(m.dark?' dark':'')+'" type="button" data-model="'+esc(m.id)+'">'
       + '<div class="mimg"><img src="'+m.img+'" alt="아우디 '+esc(m.name)+' 공식 이미지" loading="lazy">'
       + '<span class="mbadge">'+esc(m.tags.join(' · '))+'</span></div>'
-      + '<div class="mbody"><h3>'+esc(m.name)+' <small>'+a.trims+' 트림</small></h3>'
+      + '<div class="mbody"><h3>'+esc(m.name)+(a.trims?' <small>'+a.trims+' 트림</small>':'')+'</h3>'
       + '<p class="blurb">'+esc(m.blurb)+'</p>'
       + '<div class="mstats"><span class="tag">재고문의</span></div>'
       + '<div class="mprice"><b>'+(a.min==null? '재고 문의' : (a.min===a.max? man(a.min) : man(a.min)+' <span style="font-weight:600;font-size:11px;color:var(--muted)">~</span> '+man(a.max)))+'</b>'
@@ -987,7 +987,7 @@ function openModel(id){
   shTrim = trims[0];
   shCombo = null;
   $('#shTitle').textContent = shModel.name;
-  $('#shSub').textContent = '트림 '+a.trims+'개 · 재고문의';
+  $('#shSub').textContent = a.trims ? '트림 '+a.trims+'개 · 재고문의' : '라인업 안내';
   $('#sheet').classList.add('open');
   document.body.style.overflow = 'hidden';
   paintSheet();
@@ -1008,8 +1008,17 @@ function paintSheet(){
   let html = '';
   html += '<div class="mhero'+(shModel.dark?' dark':'')+'"><img src="'+shModel.img+'" alt="아우디 '+esc(shModel.name)+'">'
     + '<div class="mhero-meta"><p>'+esc(shModel.blurb)+'</p><div class="kpi">'
-    + '<div><b>'+a.trims+'</b>트림</div><div><b>재고문의</b>재고</div>'
+    + (a.trims? '<div><b>'+a.trims+'</b>트림</div>' : '')+'<div><b>재고문의</b>재고</div>'
     + '<div><b>'+(a.min==null? '재고 문의' : man(a.min))+'</b>시작가</div></div></div></div>';
+
+  if(!trims.length){
+    html += '<p class="fine" style="margin-top:14px">이 차종의 트림·가격 정보는 정안수 과장에게 상담으로 문의해 주세요.</p>';
+    $('#shBody').innerHTML = html;
+    $('#shFoot').innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+      + '<a class="btn ghost" href="#quote" data-close="1">견적 계산</a>'
+      + '<a class="btn primary" href="tel:01079138298">전화 상담</a></div>';
+    return;
+  }
 
   const trimsSorted = trims;
   html += '<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:12px;letter-spacing:.02em;color:var(--muted)">01 트림 선택</b><span style="font-size:11px;color:var(--faint)">'+trims.length+'개 트림</span></div>'
@@ -1585,7 +1594,7 @@ async function loadInventory(){
       shCombo = null;
       const a = agg(m.id);
       $('#shTitle').textContent = m.name;
-      $('#shSub').textContent = '트림 '+a.trims+'개 · 재고문의';
+      $('#shSub').textContent = a.trims ? '트림 '+a.trims+'개 · 재고문의' : '라인업 안내';
       if(prevSheet.open) paintSheet();
     }
   }
