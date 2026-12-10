@@ -957,7 +957,7 @@ function agg(mid){
   const a = list.reduce((s,i)=>s+i.a,0);
   const u = list.reduce((s,i)=>s+i.u,0);
   const prices = list.map(i=>i.p);
-  return {list, trims:trims.size, assignable:a, units:u, min:Math.min(...prices), max:Math.max(...prices)};
+  return {list, trims:trims.size, assignable:a, units:u, min:prices.length?Math.min(...prices):null, max:prices.length?Math.max(...prices):null};
 }
 
 /* ---------------- toast ---------------- */
@@ -996,7 +996,7 @@ function renderModels(){
       + '<p class="blurb">'+esc(m.blurb)+'</p>'
       + '<div class="mstats"><span class="tag ok">배정가능 '+a.assignable+'대</span>'
       + '<span class="tag">총 '+a.units+'대 보유</span></div>'
-      + '<div class="mprice"><b>'+(a.min===a.max? man(a.min) : man(a.min)+' <span style="font-weight:600;font-size:11px;color:var(--muted)">~</span> '+man(a.max))+'</b>'
+      + '<div class="mprice"><b>'+(a.min==null? '재고 문의' : (a.min===a.max? man(a.min) : man(a.min)+' <span style="font-weight:600;font-size:11px;color:var(--muted)">~</span> '+man(a.max)))+'</b>'
       + '<span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></div>'
       + '</div></button>';
   }).join('');
@@ -1046,7 +1046,7 @@ function paintSheet(){
   html += '<div class="mhero'+(shModel.dark?' dark':'')+'"><img src="'+shModel.img+'" alt="아우디 '+esc(shModel.name)+'">'
     + '<div class="mhero-meta"><p>'+esc(shModel.blurb)+'</p><div class="kpi">'
     + '<div><b>'+a.trims+'</b>트림</div><div><b>'+a.assignable+'대</b>배정가능</div>'
-    + '<div><b>'+man(a.min)+'</b>시작가</div></div></div></div>';
+    + '<div><b>'+(a.min==null? '재고 문의' : man(a.min))+'</b>시작가</div></div></div></div>';
 
   const stockOf = t => a.list.filter(i=>i.t===t).reduce((s,i)=>s+i.a,0);
   const trimsSorted = trims.slice().sort((x,y)=> stockOf(y)-stockOf(x));
@@ -1134,6 +1134,15 @@ function fillQuoteModels(){
 function fillQuoteTrims(){
   const sel = $('#qTrim');
   const list = trimOptions(qs.model);
+  if(!list.length){
+    /* 재고가 없는 차종: 트림 목록과 계산 결과를 비워 이전 차종 금액이 남지 않게 한다 */
+    sel.innerHTML = '<option value="">현재 재고 없음 · 상담 문의</option>';
+    qs.trim = null;
+    ['#rList','#rDisc','#rCar','#rTax','#rFee'].forEach(s=>{ const el=$(s); if(el){ el.textContent='—'; el.className='dim'; } });
+    const big = $('#rTotalBig'); if(big) big.innerHTML = '재고 문의';
+    const note = $('#rNote'); if(note) note.innerHTML = '※ 선택하신 차종은 현재 배정 가능한 재고가 없습니다. 정안수 과장에게 상담으로 문의해 주세요.';
+    return;
+  }
   sel.innerHTML = list.map(i=>'<option value="'+esc(i.full)+'">'+esc(i.t)+' · '+man(i.p)+'</option>').join('');
   const pick = qs.trim && list.find(i=>i.full===qs.trim) ? qs.trim : list[0].full;
   sel.value = pick; qs.trim = pick;
