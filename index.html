@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>정안수 과장 · 아우디 서초 상담</title>
-<meta name="description" content="2024년 4분기 아우디 판매왕 · 2021-2024 고객만족도 최우수상. KCC오토리움 아우디 서초전시장 정안수 과장. 아우디 공식 라인업과 현금견적서 요청, 시승·대차 상담을 한 페이지에서. 차종·트림·등록 지역을 고르고 문자·카톡으로 바로 요청하세요. 차량 재고는 상담으로 문의해 주세요. 서울 서초구 반포대로 81 · 010-7913-8298">
-<meta name="keywords" content="아우디 서초, KCC오토리움, 정안수 과장, 아우디 견적, 견적서 요청, 시승 신청, 재고문의, 아우디 라인업">
+<meta name="description" content="2024년 4분기 아우디 판매왕 · 2021-2024 고객만족도 최우수상. KCC오토리움 아우디 서초전시장 정안수 과장. 아우디 공식 라인업과 현금·할부·리스·장기렌트 견적서 요청, 시승·대차 상담을 한 페이지에서. 차종·트림·등록 지역을 고르고 문자·카톡으로 바로 요청하세요. 차량 재고는 상담으로 문의해 주세요. 서울 서초구 반포대로 81 · 010-7913-8298">
+<meta name="keywords" content="아우디 서초, KCC오토리움, 정안수 과장, 아우디 견적, 견적서 요청, 할부, 리스, 장기렌트, 시승 신청, 재고문의, 아우디 라인업">
 <meta property="og:type" content="website">
 <meta property="og:title" content="정안수 과장 · 아우디 서초 라인업·견적서 요청">
-<meta property="og:description" content="아우디 공식 라인업과 현금견적서 요청, 시승·대차 상담을 한 페이지에서. 차종·트림·등록 지역을 골라 문자·카톡으로 요청. KCC오토리움 아우디 서초전시장 정안수 과장 · 010-7913-8298 차량 재고는 상담으로 문의. KCC오토리움 아우디 서초전시장 정안수 과장 · 010-7913-8298">
+<meta property="og:description" content="아우디 공식 라인업과 현금·할부·리스·장기렌트 견적서 요청, 시승·대차 상담을 한 페이지에서. 차종·트림·등록 지역을 골라 문자·카톡으로 요청. KCC오토리움 아우디 서초전시장 정안수 과장 · 010-7913-8298 차량 재고는 상담으로 문의. KCC오토리움 아우디 서초전시장 정안수 과장 · 010-7913-8298">
 <meta property="og:url" content="https://positivessu-oss.github.io/audi_seocho/">
 <meta property="og:site_name" content="아우디 서초 정안수 과장">
 <meta property="og:image" content="https://positivessu-oss.github.io/audi_seocho/assets/blog-sidebar-banner-wide.png?v=2">
@@ -218,6 +218,22 @@
   .fin-note{display:grid;gap:3px;margin-top:12px;padding:11px 13px;border-radius:13px;background:var(--soft);border:1px solid var(--line);border-left:3px solid var(--red)}
   .fin-note b{font-size:11.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
   .fin-note span{font-size:11.5px;color:var(--ink2);line-height:1.5}
+
+  /* ---------- 견적서 요청 · 구입 방법 탭 ---------- */
+  .qtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:14px}
+  .qtabs button{height:40px;border-radius:10px;font-size:13.5px;font-weight:800;letter-spacing:-.03em;color:var(--muted);white-space:nowrap}
+  .qtabs button.on{background:#fff;color:var(--red);box-shadow:0 1px 4px rgba(20,20,22,.14)}
+  .qpane{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line2)}
+  .qpane[hidden]{display:none}
+  .qpane .qrow{display:grid;gap:12px}
+  .qopt-label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.02em;margin-bottom:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{min-height:36px;padding:7px 12px;border-radius:10px;border:1px solid var(--line2);background:#fff;
+        font-size:12.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink2);white-space:nowrap}
+  .chip.on{border-color:var(--red);background:var(--red-soft);color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+  .qpane .mini-note{margin-top:0}
+  .result .rline b.wrap{font-size:12.5px;font-weight:700;line-height:1.45;white-space:normal;word-break:keep-all}
+  .result .rline span{flex:none;white-space:nowrap}
 
   /* ---------- note ---------- */
   .note-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
@@ -484,14 +500,14 @@
         <p class="hero-meta">AUDI CERTIFIED SALES ADVISOR</p>
         <div class="hero-cta">
           <a class="btn primary" href="#lineup">라인업 보기</a>
-          <a class="btn line" href="#quote">현금견적서 요청</a>
+          <a class="btn line" href="#quote">견적서 요청</a>
           <a class="btn kakao" href="https://open.kakao.com/o/swJx6f1c">오픈카톡 상담</a>
         </div>
         <div class="hero-scope">
           <p class="hero-scope-k">4가지 상담 안내</p>
           <div class="hero-scope-list">
             <a href="#test"><span class="n">01</span><span class="t">신차 구매 상담 · 전시장 방문 및 시승 예약</span></a>
-            <a href="#quote"><span class="n">02</span><span class="t">현금견적서 요청 · 할부·리스 맞춤 견적</span></a>
+            <a href="#quote"><span class="n">02</span><span class="t">견적서 요청 · 현금·할부·리스·장기렌트</span></a>
             <a href="#trade"><span class="n">03</span><span class="t">중고차 매각</span></a>
             <a href="#acc"><span class="n">04</span><span class="t">사고 수리 및 보험 대차 상담</span></a>
           </div>
@@ -519,7 +535,7 @@
       </a>
       <a class="q-item" href="#quote">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h2M12 11h2M16 11h.01M8 15h2M12 15h2M16 15h.01M8 18h6"/></svg>
-        <span>현금견적서</span>
+        <span>견적서 요청</span>
       </a>
       <a class="q-item" href="#trade">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
@@ -568,12 +584,18 @@
 <section class="sec" id="quote">
   <div class="wrap">
     <div class="sec-head">
-      <h2>현금견적서 요청</h2>
-      <span class="num">현금 일시불</span>
+      <h2>견적서 요청</h2>
+      <span class="num">현금 · 할부 · 리스 · 장기렌트</span>
     </div>
-    <p class="sec-lead">차종·트림·등록 지역을 고르고 <b>현금견적서 요청</b>을 누르면, 고른 조건 그대로 문자나 카톡 1:1로 견적서를 보내 드립니다.</p>
+    <p class="sec-lead">구입 방법을 고르고 차종·트림·등록 지역을 선택한 뒤 <b>견적서 요청</b>을 누르면, 고른 조건 그대로 문자나 카톡 1:1로 견적서를 보내 드립니다.</p>
     <div class="panel qpanel">
       <div class="qform">
+      <div class="qtabs" id="qTabs" role="tablist" aria-label="구입 방법">
+        <button type="button" class="on" role="tab" aria-selected="true" data-qtab="cash">현금</button>
+        <button type="button" role="tab" aria-selected="false" data-qtab="installment">할부</button>
+        <button type="button" role="tab" aria-selected="false" data-qtab="lease">리스</button>
+        <button type="button" role="tab" aria-selected="false" data-qtab="rent">장기렌트</button>
+      </div>
       <div class="field">
         <label for="qModel">차종</label>
         <select id="qModel"></select>
@@ -592,17 +614,106 @@
         </select>
         <p class="mini-note"><b>※ 공채 별도</b> · 공채 할인 비용은 선택하신 등록 지역 및 출고일 시세에 따라 정산됩니다.</p>
       </div>
+
+      <div class="qpane" data-qpane="cash">
+        <p class="mini-note">현금 일시불 조건으로 요청합니다 · 차종·트림·등록 지역만 선택하면 됩니다.</p>
+      </div>
+
+      <div class="qpane" data-qpane="installment" hidden>
+        <div class="qrow">
+          <div>
+            <span class="qopt-label" id="qInstTermLabel">할부 기간</span>
+            <div class="chips" role="group" aria-labelledby="qInstTermLabel" data-qgroup="instTerm">
+              <button type="button" class="chip" data-val="36개월" aria-pressed="false">36개월</button>
+              <button type="button" class="chip" data-val="48개월" aria-pressed="false">48개월</button>
+              <button type="button" class="chip on" data-val="60개월" aria-pressed="true">60개월</button>
+            </div>
+          </div>
+          <div>
+            <span class="qopt-label" id="qInstDownLabel">선수금 비율</span>
+            <div class="chips" role="group" aria-labelledby="qInstDownLabel" data-qgroup="instDown">
+              <button type="button" class="chip on" data-val="0%" aria-pressed="true">0%</button>
+              <button type="button" class="chip" data-val="10%" aria-pressed="false">10%</button>
+              <button type="button" class="chip" data-val="20%" aria-pressed="false">20%</button>
+              <button type="button" class="chip" data-val="30%" aria-pressed="false">30%</button>
+              <button type="button" class="chip" data-val="50%" aria-pressed="false">50%</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="qpane" data-qpane="lease" hidden>
+        <div class="qrow">
+          <div>
+            <span class="qopt-label" id="qLeaseTermLabel">이용 기간</span>
+            <div class="chips" role="group" aria-labelledby="qLeaseTermLabel" data-qgroup="leaseTerm">
+              <button type="button" class="chip" data-val="36개월" aria-pressed="false">36개월</button>
+              <button type="button" class="chip on" data-val="48개월" aria-pressed="true">48개월</button>
+              <button type="button" class="chip" data-val="60개월" aria-pressed="false">60개월</button>
+            </div>
+          </div>
+          <div>
+            <span class="qopt-label" id="qLeaseInitLabel">초기비용 조건</span>
+            <div class="chips" role="group" aria-labelledby="qLeaseInitLabel" data-qgroup="leaseInit">
+              <button type="button" class="chip" data-val="초기비용 0%" aria-pressed="false">초기비용 0%</button>
+              <button type="button" class="chip" data-val="보증금 20%" aria-pressed="false">보증금 20%</button>
+              <button type="button" class="chip on" data-val="보증금 30%" aria-pressed="true">보증금 30%</button>
+              <button type="button" class="chip" data-val="선납금 20%" aria-pressed="false">선납금 20%</button>
+              <button type="button" class="chip" data-val="선납금 30%" aria-pressed="false">선납금 30%</button>
+            </div>
+          </div>
+          <div>
+            <span class="qopt-label" id="qLeaseKmLabel">연간 주행거리</span>
+            <div class="chips" role="group" aria-labelledby="qLeaseKmLabel" data-qgroup="leaseKm">
+              <button type="button" class="chip" data-val="1.5만km" aria-pressed="false">1.5만km</button>
+              <button type="button" class="chip on" data-val="2만km" aria-pressed="true">2만km</button>
+              <button type="button" class="chip" data-val="3만km" aria-pressed="false">3만km</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="qpane" data-qpane="rent" hidden>
+        <div class="qrow">
+          <div>
+            <span class="qopt-label" id="qRentTermLabel">이용 기간</span>
+            <div class="chips" role="group" aria-labelledby="qRentTermLabel" data-qgroup="rentTerm">
+              <button type="button" class="chip" data-val="36개월" aria-pressed="false">36개월</button>
+              <button type="button" class="chip on" data-val="48개월" aria-pressed="true">48개월</button>
+              <button type="button" class="chip" data-val="60개월" aria-pressed="false">60개월</button>
+            </div>
+          </div>
+          <div>
+            <span class="qopt-label" id="qRentInitLabel">초기비용 조건</span>
+            <div class="chips" role="group" aria-labelledby="qRentInitLabel" data-qgroup="rentInit">
+              <button type="button" class="chip on" data-val="무보증" aria-pressed="true">무보증</button>
+              <button type="button" class="chip" data-val="보증금 20%" aria-pressed="false">보증금 20%</button>
+              <button type="button" class="chip" data-val="보증금 30%" aria-pressed="false">보증금 30%</button>
+              <button type="button" class="chip" data-val="선납금 20%" aria-pressed="false">선납금 20%</button>
+              <button type="button" class="chip" data-val="선납금 30%" aria-pressed="false">선납금 30%</button>
+            </div>
+          </div>
+          <div>
+            <span class="qopt-label" id="qRentKmLabel">연간 주행거리</span>
+            <div class="chips" role="group" aria-labelledby="qRentKmLabel" data-qgroup="rentKm">
+              <button type="button" class="chip on" data-val="2만km" aria-pressed="true">2만km</button>
+              <button type="button" class="chip" data-val="3만km" aria-pressed="false">3만km</button>
+              <button type="button" class="chip" data-val="무제한" aria-pressed="false">무제한</button>
+            </div>
+          </div>
+        </div>
+      </div>
       </div>
       <div class="qside">
       <div class="result">
         <div class="rline"><span>차종</span><b id="rModel">—</b></div>
         <div class="rline"><span>트림</span><b id="rTrim">—</b></div>
         <div class="rline"><span>등록 지역</span><b id="rRegion">—</b></div>
-        <div class="rline"><span>구입 방법</span><b>현금 일시불</b></div>
+        <div class="rline"><span>구입 방법</span><b id="rMethod" class="wrap">현금 일시불</b></div>
         <div class="rline last"><span>공식 소비자가 (개소세 5.0% 기준)</span><b id="rPrice">—</b></div>
         <div class="rline" id="rStockLine" hidden><span>배정가능 / 가용 재고</span><b id="rStock">—</b></div>
-        <div class="total"><span>요청 내용</span><strong>현금견적서 요청</strong></div>
-        <p class="tagline" id="rNote">고른 조건 그대로 정안수 과장에게 문자·카톡으로 현금견적서를 요청합니다.</p>
+        <div class="total"><span>요청 내용</span><strong id="rReqTitle">현금견적서 요청</strong></div>
+        <p class="tagline" id="rNote">고른 조건 그대로 정안수 과장에게 문자·카톡으로 견적서를 요청합니다.</p>
       </div>
       <a class="btn primary block" id="qSms" href="sms:01079138298" style="margin-top:12px">현금견적서 요청 (문자)</a>
       <a class="btn kakao block" id="qKakao" href="https://open.kakao.com/o/swJx6f1c" style="margin-top:8px">카톡 1:1로 요청</a>
@@ -704,7 +815,7 @@
     <div class="smscard" id="smsCard">
       <div class="sk">
         <b>정안수 과장에게 문자로 바로 요청</b>
-        <p>담은 차종·색상·현금견적·대차 정보가 문자 본문으로 정리됩니다. 문자 앱이 열리면 전송만 눌러 주세요. PC에서는 ‘문자 복사’로 복사해 카톡·전화에 붙여 넣으면 됩니다.</p>
+        <p>담은 차종·색상·견적·대차 정보가 문자 본문으로 정리됩니다. 문자 앱이 열리면 전송만 눌러 주세요. PC에서는 ‘문자 복사’로 복사해 카톡·전화에 붙여 넣으면 됩니다.</p>
       </div>
       <a class="btn sms" id="smsBtn" href="sms:01079138298">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.3 9.3 0 0 1-3.9-.8L3 21l1.7-4.4A8.3 8.3 0 0 1 3.6 11.5 8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>
@@ -1189,7 +1300,7 @@ function paintSheet(){
     html += '<p class="fine" style="margin-top:14px">이 차종의 트림·가격 정보는 정안수 과장에게 상담으로 문의해 주세요.</p>';
     $('#shBody').innerHTML = html;
     $('#shFoot').innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
-      + '<a class="btn ghost" href="#quote" data-close="1">현금견적서 요청</a>'
+      + '<a class="btn ghost" href="#quote" data-close="1">견적서 요청</a>'
       + '<a class="btn primary" href="tel:01079138298">전화 상담</a></div>';
     return;
   }
@@ -1264,8 +1375,49 @@ function addStockNote(){
   toast('견적서에 담았습니다');
 }
 
-/* ---------------- 현금견적서 요청 (차종 · 트림 · 등록 지역) ---------------- */
-const qs = {model:'A6', trim:null, region:'서울'};
+/* ---------------- 견적서 요청 (현금 · 할부 · 리스 · 장기렌트) ---------------- */
+const qs = {
+  model:'A6', trim:null, region:'서울', method:'cash',
+  instTerm:'60개월', instDown:'0%',
+  leaseTerm:'48개월', leaseInit:'보증금 30%', leaseKm:'2만km',
+  rentTerm:'48개월', rentInit:'무보증', rentKm:'2만km'
+};
+const Q_METHOD = {
+  cash: {short:'현금', title:'현금견적서 요청',
+    summary:()=>'현금 일시불'},
+  installment: {short:'할부', title:'할부 견적서 요청',
+    summary:()=>'할부 · '+qs.instTerm+' · 선수금 '+qs.instDown},
+  lease: {short:'리스', title:'리스 견적서 요청',
+    summary:()=>'리스 · '+qs.leaseTerm+' · '+qs.leaseInit+' · 연 '+qs.leaseKm},
+  rent: {short:'장기렌트', title:'장기렌트 견적서 요청',
+    summary:()=>'장기렌트 · '+qs.rentTerm+' · '+qs.rentInit+' · '+(qs.rentKm==='무제한' ? '주행거리 무제한' : '연 '+qs.rentKm)}
+};
+function quoteMethod(){ return Q_METHOD[qs.method] || Q_METHOD.cash; }
+function quoteMethodSummary(){ return quoteMethod().summary(); }
+function quoteMethodTitle(){ return quoteMethod().title; }
+function quoteDetailLines(){
+  if(qs.method==='installment') return ['· 구입 방법: 할부', '· 할부 기간: '+qs.instTerm, '· 선수금 비율: '+qs.instDown];
+  if(qs.method==='lease') return ['· 구입 방법: 리스', '· 이용 기간: '+qs.leaseTerm, '· 초기비용 조건: '+qs.leaseInit, '· 연간 주행거리: '+qs.leaseKm];
+  if(qs.method==='rent') return ['· 구입 방법: 장기렌트', '· 이용 기간: '+qs.rentTerm, '· 초기비용 조건: '+qs.rentInit, '· 연간 주행거리: '+qs.rentKm];
+  return ['· 구입 방법: 현금 일시불'];
+}
+function paintQuoteMethod(){
+  const tabs = $$('#qTabs [data-qtab]');
+  tabs.forEach(b=>{
+    const on = b.dataset.qtab === qs.method;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $$('.qpane', $('#quote')).forEach(p=>{ p.hidden = p.dataset.qpane !== qs.method; });
+  $$('.chips', $('#quote')).forEach(g=>{
+    const key = g.dataset.qgroup;
+    $$('.chip', g).forEach(c=>{
+      const on = c.dataset.val === qs[key];
+      c.classList.toggle('on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  });
+}
 function quoteRegion(){
   const el = $('#qRegion');
   return (el && el.value) ? el.value : qs.region;
@@ -1290,15 +1442,15 @@ function quoteRequestText(){
   const it = currentItem();
   const m = MODELS.find(x=>x.id===qs.model);
   const lines = [
-    '[아우디 서초 정안수 과장 현금견적서 요청]',
+    '[아우디 서초 정안수 과장 견적서 요청]',
     '',
     '· 차종: '+(m ? m.name : qs.model),
     '· 트림: '+(it ? it.t : '상담 문의'),
-    '· 등록 지역: '+quoteRegion(),
-    '· 구입 방법: 현금 일시불',
+    '· 등록 지역: '+quoteRegion()
+  ].concat(quoteDetailLines(), [
     '',
     '※ 공채 별도 · 상세 조건 안내 부탁드립니다.'
-  ];
+  ]);
   return lines.join('\n');
 }
 function syncQuoteSms(){
@@ -1306,11 +1458,15 @@ function syncQuoteSms(){
   a.href = smsHref(quoteRequestText());
 }
 function paintQuote(){
+  paintQuoteMethod();
   const sel = $('#qTrim');
   const list = trimOptions(qs.model);
   const m = MODELS.find(x=>x.id===qs.model);
   const elM = $('#rModel'); if(elM) elM.textContent = m ? m.name : qs.model;
   const elR = $('#rRegion'); if(elR) elR.textContent = quoteRegion();
+  const elMethod = $('#rMethod'); if(elMethod) elMethod.textContent = quoteMethodSummary();
+  const elTitle = $('#rReqTitle'); if(elTitle) elTitle.textContent = quoteMethodTitle();
+  const smsBtn = $('#qSms'); if(smsBtn) smsBtn.textContent = quoteMethodTitle()+' (문자)';
   if(!list.length){
     sel.innerHTML = '<option value="">트림 정보 준비 중 · 상담 문의</option>';
     qs.trim = null;
@@ -1345,6 +1501,17 @@ function currentItem(){ return (BY_MODEL[qs.model]||[]).find(i=>i.full===qs.trim
 $('#qModel').addEventListener('change', e=>{ qs.model = e.target.value; qs.trim=null; paintQuote(); });
 $('#qTrim').addEventListener('change', e=>{ qs.trim = e.target.value; paintQuote(); });
 $('#qRegion').addEventListener('change', e=>{ qs.region = e.target.value; paintQuote(); });
+$('#qTabs').addEventListener('click', e=>{
+  const b = e.target.closest('[data-qtab]'); if(!b) return;
+  qs.method = b.dataset.qtab;
+  paintQuote();
+});
+$('#quote').addEventListener('click', e=>{
+  const c = e.target.closest('.chip'); if(!c) return;
+  const g = c.closest('.chips'); if(!g) return;
+  qs[g.dataset.qgroup] = c.dataset.val;
+  paintQuote();
+});
 
 function setQuote(modelId, trimName, combo){
   qs.model = modelId; qs.trim = null;
@@ -1374,7 +1541,7 @@ $('#qSms').addEventListener('click', e=>{
 $('#qKakao').addEventListener('click', ()=>{
   const t = quoteRequestText();
   const ok = (typeof copySilent === 'function') ? copySilent(t) : false;
-  toast(ok ? '현금견적서 요청 내용이 복사됐어요 · 카톡에서 붙여넣기 해 주세요'
+  toast(ok ? '견적서 요청 내용이 복사됐어요 · 카톡에서 붙여넣기 해 주세요'
            : '카톡 1:1로 견적서를 요청해 주세요');
 });
 
@@ -1530,7 +1697,7 @@ function renderNotes(){
   if(nv){ nv.textContent = String(list.length); nv.hidden = !list.length; }
   const box = $('#noteList');
   if(!list.length){
-    box.innerHTML = '<div class="note-empty">아직 담은 견적서가 없습니다.<br>차종·현금견적서·대차에서 <b>견적서 요청</b>을 눌러 주세요.</div>';
+    box.innerHTML = '<div class="note-empty">아직 담은 견적서가 없습니다.<br>차종·견적서·대차에서 <b>견적서 요청</b>을 눌러 주세요.</div>';
     return;
   }
   box.innerHTML = list.map(n=>
