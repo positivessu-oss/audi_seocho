@@ -837,7 +837,7 @@
 <div class="footer">
   <p><b>KCC오토리움 아우디 서초전시장</b> · 정안수 과장</p>
   <p>차량 재고·출고 가능 여부는 상담으로 문의해 주세요 · 표시 금액은 예상치이며 실제 계약 조건과 다를 수 있습니다.</p>
-  <button class="dealerbtn" id="dealerBtn" type="button" aria-label="딜러 전용 실시간 재고">🔒 딜러 전용</button>
+  <button class="dealerbtn" id="dealerBtn" type="button" aria-label="제휴 전용 실시간 재고">🔒 제휴 전용</button>
 </div>
 
 <nav class="bnav">
@@ -865,7 +865,7 @@
 <div class="lockbox" id="lockBox" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
   <div class="bd" data-lockclose="1"></div>
   <div class="pn">
-    <h3 id="lockTitle">딜러 전용 · 실시간 재고</h3>
+    <h3 id="lockTitle">제휴 전용 · 실시간 재고</h3>
     <p>비밀코드를 입력하면 배정가능 대수·가용 재고·업데이트 시각이 표시됩니다.</p>
     <input id="lockCode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="비밀코드">
     <div class="msg" id="lockMsg"></div>
@@ -1031,7 +1031,7 @@ function paintLiveUI(){
   if(bar) bar.hidden = !LIVE;
   const up = $('#liveUpdated'); if(up) up.textContent = LIVE ? (LIVE.updated_at || '—') : '—';
   const db = $('#dealerBtn');
-  if(db){ db.textContent = LIVE ? '🔓 딜러 전용 (열람 중)' : '🔒 딜러 전용'; db.classList.toggle('on', !!LIVE); }
+  if(db){ db.textContent = LIVE ? '🔓 제휴 전용 (열람 중)' : '🔒 제휴 전용'; db.classList.toggle('on', !!LIVE); }
 }
 function rerenderAfterLive(){
   renderModels();
