@@ -9,27 +9,32 @@ GitHub Pages로 서비스됩니다: <https://positivessu-oss.github.io/audi_seoc
 | --- | --- |
 | `index.html` | 페이지 전체(디자인·차종 카탈로그·현금 견적기·견적서 요청·시승 신청·연락 링크). 파일 하나로 완결되며 인라인 카탈로그 데이터를 함께 담고 있어, `inventory.json`을 못 불러와도 화면이 그대로 뜹니다. |
 | `inventory.json` | 차종·트림·색상·소비자가 카탈로그. 페이지가 열릴 때 `./inventory.json`을 먼저 불러와 이 파일 내용으로 화면을 다시 그립니다(캐시 방지 쿼리 포함). |
-| `images/` | 차종별 이미지 10장 |
+| `inventory-live.enc.json` | 딜러 전용 실시간 재고(업데이트 시각·배정가능·가용)를 비밀코드로 AES-256-GCM 암호화한 파일(`{v,salt,iv,ct}`). 비밀코드는 이 저장소 어디에도 적지 않습니다. |
+| `images/` | 차종별 이미지 10장 + 히어로 포스터 |
 | `.nojekyll` | GitHub Pages가 파일을 가공 없이 그대로 올리도록 하는 표시 파일 |
 
-## 재고 대수는 싣지 않습니다
+## 재고 대수는 공개 화면에 싣지 않습니다
 
-2026-12-10부터 이 페이지는 **차량 대수·보관 위치·CRM 연동 문구를 공개하지 않습니다.**
+이 페이지는 **일반 방문자에게 차량 대수·보관 위치·CRM 연동 문구를 공개하지 않습니다.**
 고객 화면의 차량 대수 자리에는 `재고문의`만 나오고, 실제 재고는 상담에서 확인합니다.
-`index.html`과 `inventory.json` 어디에도 대수 숫자를 다시 넣지 마세요.
+`index.html`과 `inventory.json` 어디에도 대수 숫자를 넣지 마세요.
 
-## 카탈로그 갱신 방법
+딜러가 페이지 푸터의 `🔒 딜러 전용` 버튼을 눌러 비밀코드를 입력하면(또는 `?code=...`로 접속하면)
+브라우저에서 `inventory-live.enc.json`을 복호화해 배정가능 대수·가용 재고·업데이트 시각만 보여 주고,
+`다시 잠그기`로 언제든 일반 화면으로 돌아갑니다. 비밀코드 평문과 복호화 키는 `index.html`에 없습니다.
 
-`inventory.json` 한 파일만 바꿔서 `main`에 푸시하면 됩니다. `index.html`은 건드리지 않아도 됩니다.
+## 카탈로그·실시간 재고 갱신 방법
+
+`inventory.json`과 `inventory-live.enc.json` 두 파일만 바꿔서 `main`에 푸시하면 됩니다. `index.html`은 건드리지 않아도 됩니다.
 모든 소비자가는 개별소비세 정상 세율 5.0% 기준 하나로만 표시합니다.
 
 ```bash
-# 1) CRM4U > 판매관리 > 재고차량관리 > 재고차량조회(신규)에서 내려받은 원본을
-#    {"items":[{"m","t","r","ext","int","p"}]} 형태로 변환
-#    python3 ../gh-audi-seocho-tools/make_inventory.py <crm-export.json> .
-#    (make_inventory.py가 대수·위치·특이사항을 빼고 가격·트림·색상만 남깁니다)
+# 1) CRM4U > 판매관리 > 재고차량관리 > 재고차량조회(신규)에서 조회한 원본(json)을
+#    INVENTORY_SECRET 환경변수(비밀코드는 저장소 밖에서만 관리)와 함께 변환
+#    INVENTORY_SECRET=... python3 ../gh-audi-seocho-tools/make_inventory.py <crm-export.json> .
+#    (inventory.json에는 가격·트림·색상만, inventory-live.enc.json에는 암호화된 배정가능·가용·업데이트 시각만)
 # 2) 파일 교체 후
-git add inventory.json
+git add inventory.json inventory-live.enc.json
 git commit -m "재고 카탈로그 갱신 YYYY-MM-DD HH:MM"
 git push origin main
 ```
@@ -38,14 +43,14 @@ git push origin main
 
 ## index.html 수정 방법
 
-이 저장소의 공개 `index.html`은 미니앱 원본(`mini-apps/audi-seocho-ansu/index.html`)과 같은 내용을 쓰되, 페이지 상단 주행 영상(`assets/concept-c-hero.mp4`)과 링크 미리보기(OG) 태그, `inventory.json` 실시간 로딩만 더 들어 있습니다. 문구나 기능을 고칠 때는 두 파일을 함께 고치고, 필요하면 아래 빌드로 OG 태그·로더를 다시 넣습니다.
+이 저장소의 공개 `index.html`은 미니앱 원본(`mini-apps/audi-seocho-ansu/index.html`)과 같은 내용을 쓰되, 페이지 상단 주행 영상(`assets/concept-c-hero.mp4`)과 링크 미리보기(OG) 태그, `inventory.json` 실시간 로딩만 더 들어 있습니다. 문구나 기능을 고칠 때는 미니앱 원본을 고치고 아래 빌드로 공개본을 다시 만듭니다.
 
 ```bash
 python3 ../gh-audi-seocho-tools/build_site.py /workspace/mini-apps/audi-seocho-ansu /workspace/work/gh-audi-seocho
 ```
 
 빌드 뒤 `git add index.html && git commit && git push origin main`.
-(빌드는 상단 영상 히어로를 넣지 않으므로, 영상이 필요한 경우 `index.html`의 히어로 부분을 확인하세요.)
+(빌드가 상단 영상 히어로·OG 태그·로더를 함께 넣습니다.)
 
 ## 견적서 요청
 
@@ -69,7 +74,8 @@ python3 ../gh-audi-seocho-tools/build_site.py /workspace/mini-apps/audi-seocho-a
 }
 ```
 
-대수(`u`·`a`·`as`·`aw`), 보관 위치(`loc`), 특이사항(`rm`), 기준 시각(`meta`)은 공개 파일에 쓰지 않습니다.
+대수(`u`·`a`·`as`·`aw`), 보관 위치(`loc`), 특이사항(`rm`), 기준 시각(`meta`)은 `inventory.json`에 쓰지 않습니다.
+대수는 `inventory-live.enc.json`에만 비밀코드로 암호화해 넣습니다(배정가능·가용·업데이트 시각만, 보관 위치·특이사항·배정완료·배정대기는 암호문에도 넣지 않음).
 CRM 원본은 `downloads/crm-inventory-latest.json`에만 두고, 공개용 변환은 `make_inventory.py`가 합니다.
 
 같은 트림·외장·내장 조합은 한 줄로 합칩니다. 예전 형식처럼

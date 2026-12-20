@@ -418,6 +418,28 @@
     .qside .result{margin-top:0}
     .mbody h3{font-size:19px}
   }
+
+  /* ---------- dealer live stock ---------- */
+  .livebar{position:sticky;top:58px;z-index:55;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+        padding:8px 14px;background:#141416;color:#fff;font-size:12px;font-weight:600;letter-spacing:-.01em;text-align:center}
+  .livebar[hidden]{display:none}
+  .livebar b{font-weight:800;font-variant-numeric:tabular-nums}
+  .livebar button{flex:none;height:28px;padding:0 11px;border-radius:9px;background:rgba(255,255,255,.14);color:#fff;font-size:11.5px;font-weight:700}
+  .dealerbtn{margin-top:12px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;font-size:10.5px;font-weight:600;color:var(--faint);background:transparent}
+  .dealerbtn.on{color:var(--ok);border-color:#BFDCCB;background:var(--ok-soft)}
+  .lockbox{position:fixed;inset:0;z-index:150;display:none}
+  .lockbox.open{display:block}
+  .lockbox .bd{position:absolute;inset:0;background:rgba(14,14,16,.5)}
+  .lockbox .pn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,92vw);background:var(--bg);border-radius:20px;padding:20px 18px 16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55)}
+  .lockbox h3{font-size:15px;font-weight:800;letter-spacing:-.02em}
+  .lockbox p{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.5}
+  .lockbox input{width:100%;height:44px;margin-top:12px;padding:0 13px;border:1px solid var(--line2);border-radius:12px;background:#fff;font-size:15px;font-weight:600;letter-spacing:.04em}
+  .lockbox .msg{min-height:17px;margin-top:7px;font-size:11.5px;font-weight:600;color:var(--red)}
+  .lockbox .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+  .tag.live-a{background:var(--ok-soft);color:var(--ok)}
+  .rline[hidden]{display:none}
+  .tag.live-u{background:#EEF1F8;color:#2D4A7A}
+  .tag.live-zero{background:var(--soft2);color:var(--faint)}
 </style>
 </head>
 <body>
@@ -440,6 +462,11 @@
     </div>
   </div>
 </header>
+
+<div class="livebar" id="liveBar" hidden role="status">
+  <span>🔓 실시간 재고 열람 중 · 업데이트 <b id="liveUpdated">—</b></span>
+  <button type="button" id="liveLockBtn">다시 잠그기</button>
+</div>
 
 <section class="hero" id="top">
   <div class="wrap">
@@ -574,6 +601,7 @@
       <div class="qside">
       <div class="result">
         <div class="rline"><span>공식 소비자가 (개소세 5.0%)</span><b id="rList">—</b></div>
+        <div class="rline" id="rStockLine" hidden><span>배정가능 / 가용 재고</span><b id="rStock">—</b></div>
         <div class="rline"><span>할인 적용</span><b id="rDisc">—</b></div>
         <div class="rline"><span>할인 적용 차량가</span><b id="rCar">—</b></div>
         <div class="rline"><span>취등록세 (7% 기준 예상)</span><b id="rTax">—</b></div>
@@ -813,6 +841,7 @@
 <div class="footer">
   <p><b>KCC오토리움 아우디 서초전시장</b> · 정안수 과장</p>
   <p>차량 재고·출고 가능 여부는 상담으로 문의해 주세요 · 표시 금액은 예상치이며 실제 계약 조건과 다를 수 있습니다.</p>
+  <button class="dealerbtn" id="dealerBtn" type="button" aria-label="딜러 전용 실시간 재고">🔒 딜러 전용</button>
 </div>
 
 <nav class="bnav">
@@ -834,6 +863,20 @@
     </div>
     <div class="pn-body" id="shBody"></div>
     <div class="pn-foot" id="shFoot"></div>
+  </div>
+</div>
+
+<div class="lockbox" id="lockBox" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="bd" data-lockclose="1"></div>
+  <div class="pn">
+    <h3 id="lockTitle">딜러 전용 · 실시간 재고</h3>
+    <p>비밀코드를 입력하면 배정가능 대수·가용 재고·업데이트 시각이 표시됩니다.</p>
+    <input id="lockCode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="비밀코드">
+    <div class="msg" id="lockMsg"></div>
+    <div class="acts">
+      <button class="btn ghost sm" type="button" id="lockCancel">취소</button>
+      <button class="btn primary sm" type="button" id="lockOk">확인</button>
+    </div>
   </div>
 </div>
 
@@ -896,6 +939,7 @@ const MID = m => m === 'RSQ8' ? 'RS Q8' : m;
 
 /* 재고를 트림·외장·내장 조합 단위로 합치고, 같은 트림의 소비자가는 정상 세율 5.0% 하나로 통일한다 */
 let ITEMS = [];
+let LIVE = null, LIVE_MAP = null;
 const BY_MODEL = {};
 function buildIndex(){
   const trimPrice = {};
@@ -920,6 +964,7 @@ function buildIndex(){
   ITEMS.forEach((it,i)=>{ it.idx = i; });
   Object.keys(BY_MODEL).forEach(k=>{ delete BY_MODEL[k]; });
   ITEMS.forEach(it=>{ (BY_MODEL[it.m] = BY_MODEL[it.m] || []).push(it); });
+  attachLive();
 }
 buildIndex();
 
@@ -927,7 +972,132 @@ function agg(mid){
   const list = BY_MODEL[mid] || [];
   const trims = new Set(list.map(i=>i.t));
   const prices = list.map(i=>i.p);
-  return {list, trims:trims.size, min:prices.length?Math.min(...prices):null, max:prices.length?Math.max(...prices):null};
+  return {list, trims:trims.size, min:prices.length?Math.min(...prices):null, max:prices.length?Math.max(...prices):null,
+          a:list.reduce((s,i)=>s+(i.a||0),0), u:list.reduce((s,i)=>s+(i.u||0),0)};
+}
+
+/* ---------------- dealer live stock (PBKDF2 + AES-256-GCM) ---------------- */
+const LIVE_KEY = 'audi_seocho_live_v1';
+const LIVE_ITER = 100000;
+function liveKeyOf(o){ return [MID(o.m), trimClean(o.t), o.ext||'', o.int||''].join('|'); }
+function attachLive(){
+  LIVE_MAP = null;
+  if(LIVE && Array.isArray(LIVE.items)){
+    LIVE_MAP = {};
+    LIVE.items.forEach(l=>{ LIVE_MAP[liveKeyOf(l)] = {a:+l.a||0, u:+l.u||0}; });
+  }
+  ITEMS.forEach(it=>{
+    const l = LIVE_MAP ? LIVE_MAP[liveKeyOf(it)] : null;
+    it.a = l ? l.a : 0; it.u = l ? l.u : 0;
+  });
+}
+function stockTags(a){
+  if((a.a + a.u) === 0) return '<span class="tag live-zero">재고 없음</span><span class="tag live-zero">배정가능 0대</span>';
+  return '<span class="tag '+(a.a?'live-a':'live-zero')+'">배정가능 '+a.a+'대</span>'
+       + '<span class="tag live-u">가용 '+a.u+'대</span>';
+}
+function stockText(a){
+  if((a.a + a.u) === 0) return '재고 없음';
+  return '배정가능 '+a.a+'대 · 가용 '+a.u+'대';
+}
+function b64bytes(s){
+  const bin = atob(s), out = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function decryptLive(code){
+  if(!(window.crypto && crypto.subtle && crypto.subtle.importKey)) return {err:'nossl'};
+  let enc;
+  try{
+    const r = await fetch('./inventory-live.enc.json?t='+Date.now(), {cache:'no-store'});
+    if(!r.ok) return {err:'fetch'};
+    enc = await r.json();
+  }catch(e){ return {err:'fetch'}; }
+  if(!enc || !enc.salt || !enc.iv || !enc.ct) return {err:'fetch'};
+  try{
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64bytes(enc.salt), iterations:LIVE_ITER, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64bytes(enc.iv)}, key, b64bytes(enc.ct));
+    const data = JSON.parse(new TextDecoder().decode(pt));
+    if(!data || !Array.isArray(data.items) || typeof data.updated_at !== 'string') return {err:'wrong'};
+    return {data};
+  }catch(e){ return {err:'wrong'}; }
+}
+function paintLiveUI(){
+  const bar = $('#liveBar');
+  if(bar) bar.hidden = !LIVE;
+  const up = $('#liveUpdated'); if(up) up.textContent = LIVE ? (LIVE.updated_at || '—') : '—';
+  const db = $('#dealerBtn');
+  if(db){ db.textContent = LIVE ? '🔓 딜러 전용 (열람 중)' : '🔒 딜러 전용'; db.classList.toggle('on', !!LIVE); }
+}
+function rerenderAfterLive(){
+  renderModels();
+  fillQuoteTrims();
+  if(shModel && $('#sheet').classList.contains('open')) paintSheet();
+}
+function applyLive(data){
+  LIVE = data;
+  try{ sessionStorage.setItem(LIVE_KEY, JSON.stringify(data)); }catch(e){}
+  buildIndex();
+  paintLiveUI();
+  rerenderAfterLive();
+}
+function clearLive(){
+  LIVE = null;
+  try{ sessionStorage.removeItem(LIVE_KEY); }catch(e){}
+  buildIndex();
+  paintLiveUI();
+  rerenderAfterLive();
+}
+function openLock(){
+  const lb = $('#lockBox'); if(!lb) return;
+  lb.classList.add('open');
+  const inp = $('#lockCode'); if(inp) inp.value = '';
+  const msg = $('#lockMsg'); if(msg) msg.textContent = '';
+  setTimeout(()=>{ try{ if(inp) inp.focus(); }catch(e){} }, 30);
+}
+function closeLock(){ const lb = $('#lockBox'); if(lb) lb.classList.remove('open'); }
+async function submitLock(){
+  const inp = $('#lockCode'), msg = $('#lockMsg');
+  if(!inp) return;
+  const code = inp.value.trim();
+  if(!code){ if(msg) msg.textContent = '비밀코드를 입력해 주세요.'; return; }
+  if(msg) msg.textContent = '';
+  const ok = $('#lockOk'); if(ok) ok.disabled = true;
+  const res = await decryptLive(code);
+  if(ok) ok.disabled = false;
+  if(res && res.data){ closeLock(); applyLive(res.data); toast('실시간 재고 열람을 시작합니다'); return; }
+  if(msg) msg.textContent = res && res.err === 'nossl' ? '이 브라우저에서는 보안 연결(HTTPS)에서만 열 수 있습니다.'
+    : res && res.err === 'fetch' ? '실시간 재고 파일을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
+    : '비밀코드가 올바르지 않습니다.';
+}
+function restoreLive(){
+  let urlCode = null;
+  try{ const u = new URL(location.href); if(u.searchParams.has('code')) urlCode = u.searchParams.get('code'); }catch(e){}
+  if(urlCode){
+    /* 주소창에 비밀코드가 남지 않도록 바로 지운다 */
+    try{ const u = new URL(location.href); u.searchParams.delete('code'); history.replaceState(null, '', u.pathname + u.search + u.hash); }catch(e){}
+    decryptLive(urlCode).then(res=>{ if(res && res.data){ applyLive(res.data); } /* 잘못된 코드면 조용히 잠금 유지 */ });
+    return;
+  }
+  try{
+    const s = sessionStorage.getItem(LIVE_KEY);
+    if(s){ const data = JSON.parse(s); if(data && Array.isArray(data.items)) applyLive(data); }
+  }catch(e){}
+}
+function initDealerLive(){
+  paintLiveUI();
+  const db = $('#dealerBtn');
+  if(db) db.addEventListener('click', ()=>{ if(LIVE){ clearLive(); toast('잠금 화면으로 돌아왔습니다'); } else openLock(); });
+  const lk = $('#liveLockBtn');
+  if(lk) lk.addEventListener('click', ()=>{ clearLive(); toast('잠금 화면으로 돌아왔습니다'); });
+  const lb = $('#lockBox');
+  if(lb) lb.addEventListener('click', e=>{ if(e.target.closest('[data-lockclose]')) closeLock(); });
+  const ok = $('#lockOk'); if(ok) ok.addEventListener('click', submitLock);
+  const cc = $('#lockCancel'); if(cc) cc.addEventListener('click', closeLock);
+  const inp = $('#lockCode'); if(inp) inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); submitLock(); } });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ const b = $('#lockBox'); if(b && b.classList.contains('open')) closeLock(); } });
+  restoreLive();
 }
 
 /* ---------------- toast ---------------- */
@@ -962,7 +1132,7 @@ function renderModels(){
       + '<span class="mbadge">'+esc(m.tags.join(' · '))+'</span></div>'
       + '<div class="mbody"><h3>'+esc(m.name)+(a.trims?' <small>'+a.trims+' 트림</small>':'')+'</h3>'
       + '<p class="blurb">'+esc(m.blurb)+'</p>'
-      + '<div class="mstats"><span class="tag">재고문의</span></div>'
+      + '<div class="mstats">'+(LIVE ? stockTags(a) : '<span class="tag">재고문의</span>')+'</div>'
       + '<div class="mprice"><b>'+(a.min==null? '재고 문의' : (a.min===a.max? man(a.min) : man(a.min)+' <span style="font-weight:600;font-size:11px;color:var(--muted)">~</span> '+man(a.max)))+'</b>'
       + '<span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></div>'
       + '</div></button>';
@@ -987,7 +1157,7 @@ function openModel(id){
   shTrim = trims[0];
   shCombo = null;
   $('#shTitle').textContent = shModel.name;
-  $('#shSub').textContent = a.trims ? '트림 '+a.trims+'개 · 재고문의' : '라인업 안내';
+  $('#shSub').textContent = a.trims ? '트림 '+a.trims+'개 · '+(LIVE ? stockText(a) : '재고문의') : '라인업 안내';
   $('#sheet').classList.add('open');
   document.body.style.overflow = 'hidden';
   paintSheet();
@@ -1008,7 +1178,8 @@ function paintSheet(){
   let html = '';
   html += '<div class="mhero'+(shModel.dark?' dark':'')+'"><img src="'+shModel.img+'" alt="아우디 '+esc(shModel.name)+'">'
     + '<div class="mhero-meta"><p>'+esc(shModel.blurb)+'</p><div class="kpi">'
-    + (a.trims? '<div><b>'+a.trims+'</b>트림</div>' : '')+'<div><b>재고문의</b>재고</div>'
+    + (a.trims? '<div><b>'+a.trims+'</b>트림</div>' : '')
+    + (LIVE ? '<div><b>'+a.a+'대</b>배정가능</div><div><b>'+a.u+'대</b>가용</div>' : '<div><b>재고문의</b>재고</div>')
     + '<div><b>'+(a.min==null? '재고 문의' : man(a.min))+'</b>시작가</div></div></div></div>';
 
   if(!trims.length){
@@ -1025,7 +1196,9 @@ function paintSheet(){
     + '<div class="trim-chips">'
     + trimsSorted.map(t=>{
         const ts = a.list.filter(i=>i.t===t);
-        return '<button class="tchip'+(t===shTrim?' on':'')+'" type="button" data-trim="'+esc(t)+'"><b>'+esc(t)+'</b><span>재고문의 · '+man(ts[0].p)+'</span></button>';
+        const ta = ts.reduce((s,i)=>s+(i.a||0),0), tu = ts.reduce((s,i)=>s+(i.u||0),0);
+        const st = LIVE ? ((ta+tu)===0 ? '재고 없음' : '배정가능 '+ta+'대 · 가용 '+tu+'대') : '재고문의';
+        return '<button class="tchip'+(t===shTrim?' on':'')+'" type="button" data-trim="'+esc(t)+'"><b>'+esc(t)+'</b><span>'+st+' · '+man(ts[0].p)+'</span></button>';
       }).join('')
     + '</div></div>';
 
@@ -1037,14 +1210,17 @@ function paintSheet(){
       + '<span class="sw"><i style="background:'+(SWATCH[i.ext]||'#ddd')+'"></i></span>'
       + '<span class="ct"><b>'+esc(extName(i.ext))+' <em>'+esc(i.ext)+'</em></b>'
       + '<p>내장 · '+esc(intName(i.int))+' <span style="color:var(--faint);font-size:10px">'+esc(i.int)+'</span></p></span>'
-      + '<span class="rt"><span class="q">재고문의</span><small>재고</small>'
+      + '<span class="rt">'+ (LIVE
+          ? '<span class="q'+(i.a?'':' zero')+'">배정가능 '+i.a+'대</span><small>가용 '+i.u+'대</small>'
+          : '<span class="q">재고문의</span><small>재고</small>')
       + '<span class="p">'+man(i.p)+'</span></span></button>';
   });
   html += '<p class="fine">소비자가는 개별소비세 5.0% 정상 세율 기준입니다.</p></div>';
   $('#shBody').innerHTML = html;
 
   const sel = shCombo ? '<div style="font-size:11.5px;color:var(--muted);text-align:center;margin-bottom:8px">'
-      + esc(shTrim)+' · '+esc(extName(shCombo.ext))+' · '+man(shCombo.p)+'</div>' : '';
+      + esc(shTrim)+' · '+esc(extName(shCombo.ext))+' · '+man(shCombo.p)
+      + (LIVE ? ' · 배정가능 '+shCombo.a+'대 · 가용 '+shCombo.u+'대' : '')+'</div>' : '';
   $('#shFoot').innerHTML = sel
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
     + '<button class="btn ghost" type="button" id="shQuote">이 조건으로 견적</button>'
@@ -1108,6 +1284,7 @@ function fillQuoteTrims(){
     ['#rList','#rDisc','#rCar','#rTax','#rFee'].forEach(s=>{ const el=$(s); if(el){ el.textContent='—'; el.className='dim'; } });
     const big = $('#rTotalBig'); if(big) big.innerHTML = '상담 문의';
     const note = $('#rNote'); if(note) note.innerHTML = '※ 선택하신 차종의 트림·가격 정보는 정안수 과장에게 상담으로 문의해 주세요.';
+    const sl = $('#rStockLine'); if(sl) sl.hidden = true;
     return;
   }
   sel.innerHTML = list.map(i=>'<option value="'+esc(i.full)+'">'+esc(i.t)+' · '+man(i.p)+'</option>').join('');
@@ -1139,6 +1316,15 @@ function calc(){
   $('#rFee').textContent = won(FEE)+'원';
   $('#rTotalBig').innerHTML = won(total)+'<small>원</small>';
   $('#rNote').innerHTML = '※ 취등록세(7%) 및 부대비용(10만 원) 포함 기준이며, <b>공채 별도</b> · 공채 할인 비용은 선택하신 등록 지역 및 출고일 시세에 따라 정산됩니다.';
+  const sl = $('#rStockLine');
+  if(sl){
+    if(LIVE){
+      const same = (BY_MODEL[qs.model]||[]).filter(x=>x.t===it.t);
+      const sa = same.reduce((s,x)=>s+(x.a||0),0), su = same.reduce((s,x)=>s+(x.u||0),0);
+      sl.hidden = false;
+      $('#rStock').textContent = (sa+su)===0 ? '재고 없음' : '배정가능 '+sa+'대 · 가용 '+su+'대';
+    } else { sl.hidden = true; const sv = $('#rStock'); if(sv) sv.textContent = '—'; }
+  }
 }
 
 $('#qModel').addEventListener('change', e=>{ qs.model = e.target.value; qs.trim=null; fillQuoteTrims(); });
@@ -1594,7 +1780,7 @@ async function loadInventory(){
       shCombo = null;
       const a = agg(m.id);
       $('#shTitle').textContent = m.name;
-      $('#shSub').textContent = a.trims ? '트림 '+a.trims+'개 · 재고문의' : '라인업 안내';
+      $('#shSub').textContent = '트림 '+a.trims+'개 · '+(LIVE ? stockText(a) : '재고문의');
       if(prevSheet.open) paintSheet();
     }
   }
@@ -1617,6 +1803,7 @@ function init(){
     ['lineup','quote','test','note'].forEach(id=>{ const el=document.getElementById(id); if(el && el.offsetTop<=y) cur=id; });
     links.forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+cur));
   }, {passive:true});
+  initDealerLive();
 }
 init();
 loadInventory();
