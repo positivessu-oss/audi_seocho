@@ -227,6 +227,7 @@
   .qpane[hidden]{display:none}
   .qpane .qrow{display:grid;gap:12px}
   .qopt-label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.02em;margin-bottom:6px}
+  .qopt-label .qopt-sub{font-weight:400;font-size:.9em;color:var(--muted);letter-spacing:0;white-space:nowrap}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chip{min-height:36px;padding:7px 12px;border-radius:10px;border:1px solid var(--line2);background:#fff;
         font-size:12.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink2);white-space:nowrap}
@@ -630,7 +631,7 @@
             </div>
           </div>
           <div>
-            <span class="qopt-label" id="qInstDownLabel">선수금 비율</span>
+            <span class="qopt-label" id="qInstDownLabel">선수금 비율 <span class="qopt-sub">(별도 조율 가능)</span></span>
             <div class="chips" role="group" aria-labelledby="qInstDownLabel" data-qgroup="instDown">
               <button type="button" class="chip on" data-val="0%" aria-pressed="true">0%</button>
               <button type="button" class="chip" data-val="10%" aria-pressed="false">10%</button>
@@ -653,7 +654,7 @@
             </div>
           </div>
           <div>
-            <span class="qopt-label" id="qLeaseInitLabel">초기비용 조건</span>
+            <span class="qopt-label" id="qLeaseInitLabel">초기비용 조건 <span class="qopt-sub">(별도 조율 가능)</span></span>
             <div class="chips" role="group" aria-labelledby="qLeaseInitLabel" data-qgroup="leaseInit">
               <button type="button" class="chip" data-val="초기비용 0%" aria-pressed="false">초기비용 0%</button>
               <button type="button" class="chip" data-val="보증금 20%" aria-pressed="false">보증금 20%</button>
@@ -684,7 +685,7 @@
             </div>
           </div>
           <div>
-            <span class="qopt-label" id="qRentInitLabel">초기비용 조건</span>
+            <span class="qopt-label" id="qRentInitLabel">초기비용 조건 <span class="qopt-sub">(별도 조율 가능)</span></span>
             <div class="chips" role="group" aria-labelledby="qRentInitLabel" data-qgroup="rentInit">
               <button type="button" class="chip on" data-val="무보증" aria-pressed="true">무보증</button>
               <button type="button" class="chip" data-val="보증금 20%" aria-pressed="false">보증금 20%</button>
