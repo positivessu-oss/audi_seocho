@@ -9,7 +9,7 @@ GitHub Pages로 서비스됩니다: <https://positivessu-oss.github.io/audi_seoc
 | --- | --- |
 | `index.html` | 페이지 전체(디자인·차종 카탈로그·견적서 요청·시승 신청·연락 링크). 파일 하나로 완결되며 인라인 카탈로그 데이터를 함께 담고 있어, `inventory.json`을 못 불러와도 화면이 그대로 뜹니다. |
 | `inventory.json` | 차종·트림·색상·소비자가 카탈로그. 페이지가 열릴 때 `./inventory.json`을 먼저 불러와 이 파일 내용으로 화면을 다시 그립니다(캐시 방지 쿼리 포함). 재고 목록에 없는 공식 판매 트림도 `gh-audi-seocho-tools/lineup.json`에서 합쳐 넣어, 차종 카드·상세 모달·견적서 요청의 트림 선택에 모든 트림이 나옵니다(색상 코드 없는 트림은 0대). |
-| `inventory-live.enc.json` | 제휴 전용 실시간 재고(업데이트 시각·배정가능·가용)를 비밀코드로 AES-256-GCM 암호화한 파일(`{v,salt,iv,ct}`). 비밀코드는 이 저장소 어디에도 적지 않습니다. |
+| `inventory-live.enc.json` | 딜러 전용 실시간 재고(업데이트 시각·배정가능·가용)를 비밀코드로 AES-256-GCM 암호화한 파일(`{v,salt,iv,ct}`). 비밀코드는 이 저장소 어디에도 적지 않습니다. |
 | `images/` | 차종별 이미지 10장 + 히어로 포스터 |
 | `.nojekyll` | GitHub Pages가 파일을 가공 없이 그대로 올리도록 하는 표시 파일 |
 
@@ -19,7 +19,7 @@ GitHub Pages로 서비스됩니다: <https://positivessu-oss.github.io/audi_seoc
 고객 화면의 차량 대수 자리에는 `재고문의`만 나오고, 실제 재고는 상담에서 확인합니다.
 `index.html`과 `inventory.json` 어디에도 대수 숫자를 넣지 마세요.
 
-딜러가 페이지 푸터의 `🔒 제휴 전용` 버튼을 눌러 비밀코드를 입력하면(또는 `?code=...`로 접속하면)
+딜러가 페이지 푸터의 `🔒 딜러 전용` 버튼을 눌러 비밀코드를 입력하면(또는 `?code=...`로 접속하면)
 브라우저에서 `inventory-live.enc.json`을 복호화해 배정가능 대수·가용 재고·업데이트 시각만 보여 주고,
 `다시 잠그기`로 언제든 일반 화면으로 돌아갑니다. 비밀코드 평문과 복호화 키는 `index.html`에 없습니다.
 
